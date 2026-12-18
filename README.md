@@ -15,6 +15,7 @@ The full database (~178 GiB, DuckDB) is hosted on Dropbox and can be downloaded 
 | See a full analysis | [Rice/wheat example notebook](Examples/reducing_rice_wheat_GHG.ipynb) |
 | Reproduce the paper's graphs | [Paper folder](Paper/) |
 | Understand the methods and database | [Documentation folder](Documentation/) |
+| Find the right dataset (for people and AI assistants) | [Data dictionary](Documentation/data_dictionary.csv) and [llms.txt](llms.txt) |
 
 ## Ask the data with AI
 The **[Skills folder](./Skills/)** makes the data "chattable". Install a skill, then ask questions in plain English. The assistant finds the right parquet files, queries them with DuckDB and explains the result.
@@ -74,7 +75,8 @@ The [rice/wheat notebook](Examples/reducing_rice_wheat_GHG.ipynb) is a longer ex
 - **[Examples](Examples/)**: Jupyter notebooks that show how to use the data, starting with the Getting Started notebook.
 - **[Skills](Skills/)**: AI skills for Claude, ChatGPT and Copilot Cowork (see above).
 - **[Paper](Paper/)**: the code used to generate the graphs in the published paper.
-- **[Documentation](Documentation/)**: the database documentation and a detailed description of the methods.
+- **[Documentation](Documentation/)**: the database documentation, a detailed description of the methods, and [`data_dictionary.csv`](Documentation/data_dictionary.csv), a one-row-per-dataset catalogue (regenerate it with `python Shared/build_data_dictionary.py`; add `--columns` to also list every dataset's columns).
+- **[llms.txt](llms.txt)**: a plain-text guide that tells AI assistants where the data is, how to read it and the rules for answering correctly.
 - **[Shared](Shared/)**: helper code, including `NIBSUrls.py` (dataset name to URL) and `NIBSData2.py` (local caching, queries and map helpers).
 
 ### Naming convention of data files
