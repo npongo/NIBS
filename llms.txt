@@ -1,0 +1,48 @@
+# NIBS: India cropland greenhouse gas (GHG) emissions data
+
+> District-level estimates of cropland GHG emissions in India (rice methane, N2O from fertilizer and nutrient management, nitrogen balance, crop residue burning), by crop, farm size and irrigation status. Several published models are run per gas, so most questions have more than one defensible answer. Source: Clark et al. 2026, Environ. Res. Lett. 21 064027 (https://iopscience.iop.org/article/10.1088/1748-9326/ae499c). Licence: CC BY-SA 4.0.
+
+## Start here
+- [Data dictionary (one row per dataset)](https://raw.githubusercontent.com/npongo/NIBS/master/Documentation/data_dictionary.csv): name, parsed parts (admin level, gas, crop, aggregation, model), description, dependencies, whether it has geometry, whether to check a `gwp_time_period` filter, and the parquet URL. Search this first instead of guessing dataset names.
+- [Getting Started notebook](https://github.com/npongo/NIBS/blob/master/Examples/getting_started.ipynb): four worked questions with DuckDB and pandas.
+- [README](https://github.com/npongo/NIBS/blob/master/README.md): naming convention, access examples, AI skills.
+- [Dataset-to-URL map (Python dict)](https://raw.githubusercontent.com/npongo/NIBS/master/Shared/NIBSUrls.py)
+- [Database documentation workbook](https://github.com/npongo/NIBS/blob/master/Documentation/database%20documentation.xlsx) and [methods](https://github.com/npongo/NIBS/blob/master/Documentation/methods_documentation.pdf)
+
+## How to access the data
+- Every table/view is a separate public parquet file (about 300). The full DuckDB database (~178 GiB) is not needed.
+- Read with DuckDB: `SELECT * EXCLUDE geog FROM read_parquet('<parquet_url from data_dictionary.csv>')`. Drop `geog` unless you are drawing a map.
+- Network needs: Dropbox (`www.dropbox.com`, which redirects to `*.dl.dropboxusercontent.com`) and `extensions.duckdb.org` (DuckDB's `httpfs` extension). Restricted sandboxes often block these; if so, ask the user to download the files and give you local paths.
+- Python needs: `duckdb`, `pandas`, `pyarrow`; `matplotlib` for charts; `geopandas` and `plotnine` for maps.
+
+## Naming convention
+`<view prefix>_<admin level>_<gas>_<aggregation>_<crop>_<name>_<model>`
+- Prefix: `vwA_` analytical, `vwG_` graph (tabular), `vwM_` map (has `geog` geometry), `vwR_` report. **Prefer `vwA_`, `vwG_` and `vwM_` over base tables**; base tables are model inputs and intermediate results.
+- Admin level: `district` or `national`.
+- Gas: `n2o`, `ch4`, `residue_burning`, `n2o_n` (as N2O-N), `n2o_co2e` and `ch4_co2e` (as CO2e, AR6 GWP), `n_balance`.
+- Aggregation: `farm_size`, `irrigated`, `apy_crop`. Crop: `rice` or `upland_crop` (non-rice).
+- Models: `bhatia_2013`, `ipcc_2019`, `eagle_2020`, `shcherbak_2014` (also misspelled `shcherback_2014` in a few names), `hiroko_akiyama_2005` (rice N2O), `nikolaisen_2023` and `yan_2005` (rice CH4), `karan_2021` (residue burning; residue datasets without it use Biomass Atlas v2.0), `all_models`.
+
+## Rules for getting correct answers
+1. **Filter `gwp_time_period`** (100 or 20 years, AR6) on CO2e views. Many district views carry it, including the nitrogen-balance and residue-burning ones. Check the columns first, and state the horizon used. Default to 100.
+2. **Do not silently pick one model.** Name the model used, or use an `_all_models` view and show the spread.
+3. **Check the columns before querying** (`DESCRIBE SELECT * FROM read_parquet(...)`); column names differ between files.
+4. Quote units: totals are in Gg (or Tg) CO2e, per-hectare values in kg CO2e per ha, nitrogen balance in kg N per ha.
+5. District results can be missing for some places (Punjab has only a state-wide result in some inputs). Say so rather than filling gaps.
+6. Cite Clark et al. 2026 when presenting results.
+
+## Columns seen in this repository's code
+These were read from the repo's own scripts, not from the parquet files. Treat them as likely, and verify with `DESCRIBE`.
+- `vwM_district_residue_burning_co2e`, `vwM_district_residue_burning_karan_2021_co2e`: `gwp_time_period`, `total_Gg_co2e_map` (total, Gg CO2e), `kg_co2e_ha`, `geog`.
+- `vwM_district_rice_ch4_co2e_bhatia_2013` (also `_yan_2005`, `_nikolaisen_2023`): `gwp_time_period`, `total_Gg_co2e_map`, `kg_ch4_co2e_ha`, `min_kg_ch4_co2e_ha`, `max_kg_ch4_co2e_ha`, `geog`.
+- `vwM_district_n_balance_results_eagle_2020`: `gwp_time_period`, `mean_n_balance_n_kg_ha`, `total_n_balance_n_Gg_n_map`, `geog`.
+- `vwM_district_n2o_co2e_apy_crop_results_<model>`: `apy_crop`, `gwp_time_period`, `kg_n2o_kg_yield`, `geog`.
+- `vwG_National_co2e_summmary_all_gases_all_models_long` (note the spelling): `gas`, `model_ref`, `model_name`, `statistic` (e.g. `mean`), `value`, `sd`, `units`, `gwp_time_period`.
+- `vwG_national_ch4_summary_<model>`: `mean_kg_ch4_ha`, `sd_kg_ch4_ha`, `mean_min_kg_ch4_ha`, `mean_max_kg_ch4_ha`.
+- `vwA_apy_adj_crop_area_yield`: `link_id`, `geog_checksum`, `apy_crop`, `farm_size`, `irrigated`, `adj_crop_area`, `adj_fert_area`, `mean_yield`, `sd_yield`.
+- Farm-size labels: `MARGINAL (BELOW 1.0)`, `SMALL (1.0 - 1.99)`, `SEMI-MEDIUM (2.0 - 3.99)`, `MEDIUM (4.0 - 9.99)`, `LARGE (10 AND ABOVE)`. Irrigation: `I` (irrigated), `UI` (unirrigated).
+
+## Optional
+- [AI skills for Claude, ChatGPT and Copilot Cowork](https://github.com/npongo/NIBS/tree/master/Skills)
+- [Scripts that generate the paper's figures](https://github.com/npongo/NIBS/tree/master/Paper)
+- [Dictionary generator, which can also dump every dataset's columns](https://github.com/npongo/NIBS/blob/master/Shared/build_data_dictionary.py): run `python Shared/build_data_dictionary.py --columns`
