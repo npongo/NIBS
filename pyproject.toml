@@ -21,4 +21,6 @@ dependencies = [
     "seaborn>=0.13.2",
     "docx>=0.2.4",
     "scikit-misc>=0.5.2",
+    "jupyterlab",
+    "openpyxl",
 ]

@@ -53,6 +53,12 @@ task needs the choropleth map-drawing helpers (geopandas + plotnine), use
    similar ones (which model, which crop subset, farm-size vs irrigation
    breakdown) matter. `NIBS().all_datasets()` lists everything.
 
+   **Start with the data dictionary.** `Documentation/data_dictionary.csv` has one row per dataset: parsed
+   admin level / gas / crop / model, a one-line summary, the description,
+   whether it has geometry, whether to check `gwp_time_period`, and the
+   parquet URL. Filter it (e.g. with pandas) before guessing names. Run `python Shared/build_data_dictionary.py --columns` to also
+   get every dataset's real column names.
+
 3. **Check the schema before querying.** Column names are close-but-not-
    identical across files. Run `NIBS().describe(dataset_name)` and read the
    real column list rather than assuming a per-hectare column is called
@@ -100,6 +106,8 @@ task needs the choropleth map-drawing helpers (geopandas + plotnine), use
 
 ## Bundled resources
 
+- `Documentation/data_dictionary.csv` — one row per dataset (parsed name parts, summary, description,
+  geometry flag, GWP-filter flag, URL). Search this first.
 - `references/nib_urls.json` — dataset name → Dropbox parquet URL, all ~300
   entries. Source of truth for what data exists and where to get it.
 - `references/dataset_catalog.md` — naming conventions, gas/model taxonomy,
