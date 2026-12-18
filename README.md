@@ -161,7 +161,7 @@ gdf.head()
 from os import path
 from Shared import NIBSData2
 
-nibs = NIBSData2.NIBSData()  # default initialization creates folders in the working directory to cache parquet files after first use
+nibs = NIBSData2.NIBSData(data_dir="./Data", chart_dir="./Graphs")  # folders are created if missing; parquet files are cached in data_dir after first use
 sql = f"""select *
 from read_parquet('{path.join(nibs.data_dir, 'vwG_national_ch4_summary_all_models.parquet')}')"""
 df = nibs.query_dataset(sql)  # takes SQL, so you can add where clauses. Use nibs.load_dataset to load a dataset by name only.
