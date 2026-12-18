@@ -3,7 +3,7 @@
 > District-level estimates of cropland GHG emissions in India (rice methane, N2O from fertilizer and nutrient management, nitrogen balance, crop residue burning), by crop, farm size and irrigation status. Several published models are run per gas, so most questions have more than one defensible answer. Source: Clark et al. 2026, Environ. Res. Lett. 21 064027 (https://iopscience.iop.org/article/10.1088/1748-9326/ae499c). Licence: CC BY-SA 4.0.
 
 ## Start here
-- [Data dictionary (one row per dataset)](https://raw.githubusercontent.com/npongo/NIBS/master/Documentation/data_dictionary.csv): name, parsed parts (admin level, gas, crop, aggregation, model), description, dependencies, whether it has geometry, whether to check a `gwp_time_period` filter, and the parquet URL. Search this first instead of guessing dataset names.
+- [Data dictionary (one row per dataset)](https://raw.githubusercontent.com/npongo/NIBS/master/Documentation/data_dictionary.csv): name, parsed parts (admin level, gas, crop, aggregation, model), description, dependencies, whether it has geometry, whether to check a `gwp_time_period` filter, and the parquet URL. Search this first instead of guessing dataset names. The `description_source` column says whether a description comes from the documentation workbook or was inferred from the dataset name and the repo's code; treat inferred ones as likely, not authoritative.
 - [Getting Started notebook](https://github.com/npongo/NIBS/blob/master/Examples/getting_started.ipynb): four worked questions with DuckDB and pandas.
 - [README](https://github.com/npongo/NIBS/blob/master/README.md): naming convention, access examples, AI skills.
 - [Dataset-to-URL map (Python dict)](https://raw.githubusercontent.com/npongo/NIBS/master/Shared/NIBSUrls.py)
