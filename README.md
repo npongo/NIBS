@@ -26,6 +26,13 @@ The **[Skills folder](./Skills/)** makes the data "chattable". Install a skill, 
 | **Microsoft Copilot Cowork** | Use **[india-crop-ghg-cowork.zip](./Skills/india-crop-ghg-cowork.zip)**. |
 | **GitHub Copilot** | Built in: the repository includes a Copilot skill in [`.github/skills`](.github/skills/india-crop-ghg/). Open the repo in Copilot and ask. |
 
+> **Requirements: the assistant must be able to download the data.** The data is not stored in this repository. It is read from public parquet files hosted on Dropbox, using DuckDB and Python. The assistant therefore needs:
+> - **Internet access to Dropbox** (`www.dropbox.com`, plus the `*.dl.dropboxusercontent.com` hosts Dropbox redirects downloads to) and to **`extensions.duckdb.org`**, which DuckDB uses to fetch its `httpfs` extension.
+> - **Python 3 with `duckdb`, `pandas`, `pyarrow` and `requests`** (plus `matplotlib` for charts, and `geopandas` and `plotnine` for maps).
+> - **Room to cache files locally.** Individual parquet files are modest, but district map views include geometry and can be large.
+>
+> Restricted sandboxes, such as some cloud, enterprise or Cowork environments, often block these hosts, and queries then fail with connection or 403 errors. If that happens, run the assistant somewhere with open network access, such as Claude Code on your own computer, or download the parquet files yourself and give the assistant their local paths.
+
 > **Use with care.** This is experimental. AI assistants can pick the wrong dataset, filter incorrectly or misread a column. Ask the assistant to say **which dataset, model and GWP horizon** it used, and check important numbers against the [documentation](Documentation/).
 
 ### Example prompts
